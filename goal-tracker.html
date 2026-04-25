@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30 Day Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background-color: #f0ece3;
+    background-image:
+      radial-gradient(circle at 20% 20%, #e8e0d0 0%, transparent 60%),
+      radial-gradient(circle at 80% 80%, #ddd5c8 0%, transparent 60%);
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  #topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  #app-title {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: #555;
+    letter-spacing: 0.5px;
+  }
+  #add-btn {
+    font-family: 'Caveat', cursive;
+    font-size: 15px;
+    padding: 6px 14px;
+    background: #fff9c4;
+    border: none;
+    border-radius: 4px;
+    color: #666;
+    cursor: pointer;
+    box-shadow: 2px 2px 6px rgba(0,0,0,0.1), 0 1px 0 #e0d96e inset;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  #add-btn:hover { transform: translateY(-1px); box-shadow: 2px 4px 10px rgba(0,0,0,0.13), 0 1px 0 #e0d96e inset; }
+  #add-btn:active { transform: scale(0.97); }
+
+  #tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: -4px;
+    padding: 0 4px;
+  }
+  .tab-tag {
+    font-family: 'Caveat', cursive;
+    font-size: 14px;
+    padding: 4px 14px 8px;
+    border-radius: 4px 4px 0 0;
+    border: none;
+    cursor: pointer;
+    color: #777;
+    background: #e8e4d8;
+    box-shadow: 1px -1px 3px rgba(0,0,0,0.07);
+    transition: background 0.15s;
+    position: relative;
+    top: 0;
+  }
+  .tab-tag.active {
+    background: #fff9c4;
+    color: #444;
+    top: -2px;
+    z-index: 2;
+    box-shadow: 2px -2px 6px rgba(0,0,0,0.1);
+  }
+
+  #note {
+    background: #fff9c4;
+    border-radius: 0 6px 6px 6px;
+    padding: 1.25rem 1rem 1.5rem;
+    box-shadow: 3px 4px 14px rgba(0,0,0,0.13), 0 1px 0 rgba(255,255,255,0.6) inset;
+    position: relative;
+    z-index: 1;
+  }
+  #note::after {
+    content: '';
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 28px; height: 28px;
+    background: linear-gradient(225deg, #e8df88 50%, transparent 50%);
+    border-radius: 0 0 6px 0;
+  }
+
+  #note-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.6rem;
+    border-bottom: 1px dashed #d4cc7a;
+    padding-bottom: 0.6rem;
+  }
+  #tracker-name {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    font-weight: 600;
+    color: #555;
+    border: none;
+    background: transparent;
+    outline: none;
+    flex: 1;
+    min-width: 0;
+  }
+  #tracker-name::placeholder { color: #aaa; }
+  #progress-label {
+    font-family: 'Caveat', cursive;
+    font-size: 14px;
+    color: #999;
+    white-space: nowrap;
+  }
+  #delete-btn {
+    font-size: 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #bbb;
+    padding: 0 2px;
+    line-height: 1;
+    transition: color 0.15s;
+  }
+  #delete-btn:hover { color: #c00; }
+
+  /* date row */
+  #date-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 0.85rem;
+  }
+  #date-row label {
+    font-family: 'Caveat', cursive;
+    font-size: 14px;
+    color: #999;
+    white-space: nowrap;
+  }
+  #start-date {
+    font-family: 'Caveat', cursive;
+    font-size: 14px;
+    color: #666;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 4px;
+    padding: 3px 6px;
+    outline: none;
+    cursor: pointer;
+  }
+  #date-range {
+    font-family: 'Caveat', cursive;
+    font-size: 13px;
+    color: #bbb;
+    flex: 1;
+    text-align: right;
+  }
+
+  #grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7px;
+    margin-bottom: 1rem;
+  }
+  .day-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    cursor: pointer;
+    padding: 5px 2px;
+    border-radius: 4px;
+    border: 1px solid rgba(0,0,0,0.08);
+    background: rgba(255,255,255,0.35);
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .day-cell.checked {
+    background: rgba(120,200,120,0.25);
+    border-color: rgba(80,160,80,0.25);
+  }
+  .day-cell.today {
+    border-color: rgba(180,140,0,0.4);
+    background: rgba(255,240,100,0.3);
+  }
+  .day-cell.today.checked {
+    border-color: rgba(80,160,80,0.4);
+    background: rgba(120,200,120,0.3);
+  }
+  .day-num {
+    font-family: 'Caveat', cursive;
+    font-size: 14px;
+    font-weight: 600;
+    color: #666;
+    user-select: none;
+    line-height: 1;
+  }
+  .day-mon {
+    font-family: 'Caveat', cursive;
+    font-size: 10px;
+    color: #bbb;
+    user-select: none;
+    line-height: 1;
+  }
+  .day-cell input[type="checkbox"] {
+    width: 15px; height: 15px;
+    cursor: pointer;
+    accent-color: #6aaa6a;
+    margin-top: 2px;
+  }
+
+  #actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 0.25rem;
+  }
+  .action-btn {
+    font-family: 'Caveat', cursive;
+    font-size: 13px;
+    padding: 4px 12px;
+    background: rgba(255,255,255,0.5);
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 4px;
+    color: #888;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .action-btn:hover { background: rgba(255,255,255,0.8); color: #555; }
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <span id="app-title">my goals</span>
+  <button id="add-btn" onclick="addTracker()">+ new note</button>
+</div>
+
+<div id="tabs"></div>
+
+<div id="note">
+  <div id="note-header">
+    <input id="tracker-name" type="text" maxlength="40" placeholder="name this goal..." />
+    <span id="progress-label">0/30</span>
+    <button id="delete-btn" onclick="deleteTracker()" title="delete">✕</button>
+  </div>
+  <div id="date-row">
+    <label for="start-date">starts</label>
+    <input id="start-date" type="date" />
+    <span id="date-range"></span>
+  </div>
+  <div id="grid"></div>
+  <div id="actions">
+    <button class="action-btn" onclick="importJSON()">import</button>
+    <button class="action-btn" onclick="exportJSON()">export</button>
+  </div>
+</div>
+
+<input type="file" id="file-input" accept=".json" style="display:none">
+
+<script>
+const STORE_KEY = 'multi-goal-tracker-v3';
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function loadAll() {
+  const saved = localStorage.getItem(STORE_KEY);
+  if (saved) return JSON.parse(saved);
+  return { activeId: null, trackers: [{ id: uid(), name: '', startDate: todayStr(), days: {} }] };
+}
+
+function saveAll() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+
+let data = loadAll();
+if (!data.activeId) data.activeId = data.trackers[0].id;
+
+function active() { return data.trackers.find(t => t.id === data.activeId); }
+
+function getDayDate(startDateStr, index) {
+  // index 0 = day 1
+  const d = new Date(startDateStr + 'T00:00:00');
+  d.setDate(d.getDate() + index);
+  return d;
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  data.trackers.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'tab-tag' + (t.id === data.activeId ? ' active' : '');
+    btn.textContent = t.name || 'untitled';
+    btn.onclick = () => { data.activeId = t.id; saveAll(); renderAll(); };
+    tabs.appendChild(btn);
+  });
+}
+
+function renderNote() {
+  const t = active();
+
+  // name
+  const nameInput = document.getElementById('tracker-name');
+  nameInput.value = t.name;
+  nameInput.oninput = () => { t.name = nameInput.value; saveAll(); renderTabs(); };
+
+  // start date
+  const startInput = document.getElementById('start-date');
+  startInput.value = t.startDate || todayStr();
+  startInput.onchange = () => { t.startDate = startInput.value; saveAll(); renderNote(); };
+
+  // date range label
+  if (t.startDate) {
+    const end = getDayDate(t.startDate, 29);
+    const start = getDayDate(t.startDate, 0);
+    document.getElementById('date-range').textContent =
+      MONTHS[start.getMonth()] + ' ' + start.getDate() + ' – ' + MONTHS[end.getMonth()] + ' ' + end.getDate();
+  } else {
+    document.getElementById('date-range').textContent = '';
+  }
+
+  // grid
+  const todayISO = todayStr();
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  let count = 0;
+
+  for (let i = 0; i < 30; i++) {
+    const checked = !!t.days[i];
+    if (checked) count++;
+
+    let dayNum = i + 1;
+    let monLabel = '';
+    let isToday = false;
+
+    if (t.startDate) {
+      const d = getDayDate(t.startDate, i);
+      dayNum = d.getDate();
+      monLabel = MONTHS[d.getMonth()];
+      const dISO = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+      isToday = dISO === todayISO;
+    }
+
+    const cell = document.createElement('label');
+    cell.className = 'day-cell' + (checked ? ' checked' : '') + (isToday ? ' today' : '');
+    cell.innerHTML =
+      '<span class="day-num">' + dayNum + '</span>' +
+      '<span class="day-mon">' + monLabel + '</span>' +
+      '<input type="checkbox" ' + (checked ? 'checked' : '') + ' data-idx="' + i + '">';
+
+    cell.querySelector('input').addEventListener('change', function() {
+      t.days[this.dataset.idx] = this.checked;
+      saveAll();
+      renderNote();
+    });
+    grid.appendChild(cell);
+  }
+
+  document.getElementById('progress-label').textContent = count + '/30';
+}
+
+function renderAll() { renderTabs(); renderNote(); }
+
+function addTracker() {
+  const t = { id: uid(), name: '', startDate: todayStr(), days: {} };
+  data.trackers.push(t);
+  data.activeId = t.id;
+  saveAll();
+  renderAll();
+  document.getElementById('tracker-name').focus();
+}
+
+function deleteTracker() {
+  if (data.trackers.length === 1) { alert("Can't delete the last note."); return; }
+  const t = active();
+  if (!confirm('Delete "' + (t.name || 'untitled') + '"?')) return;
+  data.trackers = data.trackers.filter(x => x.id !== data.activeId);
+  data.activeId = data.trackers[0].id;
+  saveAll();
+  renderAll();
+}
+
+function exportJSON() {
+  const t = active();
+  const out = { name: t.name, startDate: t.startDate, days: {} };
+  for (let i = 0; i < 30; i++) out.days['day_' + (i+1)] = !!t.days[i];
+  const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = (t.name || 'tracker').replace(/\s+/g,'-').toLowerCase() + '.json';
+  a.click();
+}
+
+function importJSON() { document.getElementById('file-input').click(); }
+
+document.getElementById('file-input').addEventListener('change', function() {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const json = JSON.parse(e.target.result);
+      const t = active();
+      if (json.name) t.name = json.name;
+      if (json.startDate) t.startDate = json.startDate;
+      const src = json.days || json;
+      for (let i = 0; i < 30; i++) {
+        const val = src['day_' + (i+1)];
+        if (val !== undefined) t.days[i] = !!val;
+      }
+      saveAll();
+      renderAll();
+    } catch { alert('Invalid JSON file'); }
+  };
+  reader.readAsText(file);
+  this.value = '';
+});
+
+renderAll();
+</script>
+</body>
+</html>
